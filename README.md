@@ -1,7 +1,9 @@
-# IPアドレス切替器
+﻿# IPアドレス切替器
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![.NET](https://img.shields.io/badge/.NET-8.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+![C#](https://custom-icon-badges.demolab.com/badge/C%23-68217A.svg?logo=cs2&logoColor=white)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?style=flat&labelColor=24292F)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![Windows](https://custom-icon-badges.demolab.com/badge/Windows-1BB2E4.svg?logo=Windows&logoColor=white)](#-動作要件)
 
 [English README is available here](README_EN.md)
 
@@ -13,20 +15,22 @@
 
 ## 🚀 主な機能
 
-* **複数の設定パターン保存**: 最大4つまでのネットワーク設定を保存し、ボタン一つで切り替え可能。
+* **複数の設定パターン保存**: 2〜10行の範囲で表示行数を任意に変更でき、ネットワーク設定を保存してボタン一つで切り替え可能。
 * **DHCP切り替え**: ワンクリックでIPアドレスとDNSを自動取得（DHCP）にリセット。
 * **詳細設定モード**: ゲートウェイやDNSの設定を必要に応じて表示・非表示に切り替え可能。
 * **アダプター選択**: PCに搭載されている有効なネットワークアダプターを自動検出し、対象を選択可能。
 * **メモ機能**: 設定内容や用途を記録しておける便利なサイドメモウィンドウを搭載。
 * **Ping / ipconfig ツール**: IPアドレスを指定してPingの実行や、ipconfigコマンドによるネットワーク情報の確認ができるサブウィンドウを搭載。
 * **設定の自動保存**: 入力した内容は自動的に保存され、次回の起動時にも保持されます。
+* **設定ウィンドウ**: 言語、表示行数（2〜10行）、アダプターの表示範囲（Ethernet / ワイヤレスのみ、またはすべての有効なアダプター）、メモ帳・Pingツールの位置（メインウィンドウに固定／自由に移動）を変更可能。
+* **バージョン表示・更新確認**: 設定ウィンドウに現在のバージョンを表示し、ボタンを押したときのみGitHubの最新リリースを確認。新しい版があればリリースページをブラウザで開きます。
 * **多言語対応**: 英語と日本語を簡単に切替可能。
 * **モダンなUI**: 直感的で使いやすいWPFベースのデザイン。
 
 ## 📋 動作要件
 
 * **OS**: Windows 10 / 11 (64bit推奨)
-* **ランタイム**: [.NET 8.0 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)
+* **ランタイム**: [.NET 10.0 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
 * **権限**: ネットワーク設定を変更するため、**管理者権限**が必要です。
 
 ## 🛠 使い方
@@ -52,7 +56,7 @@
 
  ### ビルド方法
 
-1. [Visual Studio 2022](https://visualstudio.microsoft.com/ja/vs/) または [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) をインストールします。
+1. [Visual Studio 2022](https://visualstudio.microsoft.com/ja/vs/) または [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) をインストールします。
 2. リポジトリをクローンします。
 
    ```bash

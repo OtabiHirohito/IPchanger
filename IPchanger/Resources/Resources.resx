@@ -100,6 +100,78 @@
   <data name="Dns" xml:space="preserve">
     <value>DNS</value>
   </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="AdapterScopeLabel" xml:space="preserve">
+    <value>Adapters to Display</value>
+  </data>
+  <data name="AdapterScopeEthernetWireless" xml:space="preserve">
+    <value>Ethernet / Wireless only</value>
+  </data>
+  <data name="AdapterScopeAll" xml:space="preserve">
+    <value>All active adapters</value>
+  </data>
+  <data name="WindowPositionLabel" xml:space="preserve">
+    <value>Window Position</value>
+  </data>
+  <data name="WindowPositionFixed" xml:space="preserve">
+    <value>Fixed (follows main window)</value>
+  </data>
+  <data name="WindowPositionFree" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="CheckUpdateLabel" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
+  <data name="CheckingUpdate" xml:space="preserve">
+    <value>Checking for updates...</value>
+  </data>
+  <data name="UpdateLatest" xml:space="preserve">
+    <value>You are using the latest version.</value>
+  </data>
+  <data name="UpdateAvailableFormat" xml:space="preserve">
+    <value>New version {0} is available. Opening the release page...</value>
+  </data>
+  <data name="UpdateVersionParseError" xml:space="preserve">
+    <value>Could not determine the latest version. Please try again later.</value>
+  </data>
+  <data name="UpdateCheckTimeout" xml:space="preserve">
+    <value>Timed out while checking for updates. Please check your network connection and try again.</value>
+  </data>
+  <data name="UpdateCheckNetworkErrorFormat" xml:space="preserve">
+    <value>Failed to check for updates. Could not connect to GitHub.
+Please make sure you are connected to the internet.
+On IPv6-only networks, GitHub cannot be reached (IPv4 or a proxy is required).
+Details: {0}</value>
+  </data>
+  <data name="UpdateCheckHttpErrorFormat" xml:space="preserve">
+    <value>Failed to retrieve update information (HTTP {0}). Please try again later.</value>
+  </data>
+  <data name="UpdateCheckInvalidResponse" xml:space="preserve">
+    <value>Could not read the update information. Please try again later.</value>
+  </data>
+  <data name="OpenReleasePageErrorFormat" xml:space="preserve">
+    <value>Could not open the release page: {0}</value>
+  </data>
+  <data name="UpdateCheckErrorFormat" xml:space="preserve">
+    <value>An unexpected error occurred while checking for updates: {0}</value>
+  </data>
+  <data name="CloseLabel" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="PatternRowCountLabel" xml:space="preserve">
+    <value>Rows:</value>
+  </data>
+  <data name="ApplyPatternButton" xml:space="preserve">
+    <value>Apply {0}</value>
+  </data>
   <data name="Apply1" xml:space="preserve">
     <value>Apply 1</value>
   </data>

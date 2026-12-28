@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Threading.Tasks;
@@ -15,6 +16,24 @@ namespace IPchanger
     /// </summary>
     public partial class MainWindow : Window
     {
+        private const int MinPatternRows = 2;
+        private const int MaxPatternRows = 10;
+
+        private sealed class PatternRow
+        {
+            public required Grid Root { get; init; }
+            public required ColumnDefinition GwColumn { get; init; }
+            public required ColumnDefinition DnsColumn { get; init; }
+            public required TextBox Ip { get; init; }
+            public required TextBox Sub { get; init; }
+            public required TextBox Gw { get; init; }
+            public required TextBox Dns { get; init; }
+            public required Button ApplyButton { get; init; }
+        }
+
+        private readonly List<PatternRow> _patternRows = new();
+        private int _patternRowCount = 4;
+
         private MemoWindow? _memoWindow;
         private PingWindow? _pingWindow;
         private bool _isShuttingDown;
@@ -22,6 +41,7 @@ namespace IPchanger
         public MainWindow()
         {
             InitializeComponent();
+            InitializePatternRows();
 
             LocationChanged += (s, e) =>
             {
@@ -47,16 +67,16 @@ namespace IPchanger
                 LanguageManager.Instance.PropertyChanged += (sender, args) =>
                 {
                     UpdateCurrentIpDisplay();
+                    UpdatePatternRowTexts();
                 };
 
-                if (s.IsEnglishMode)
+                var language = s.Language;
+                if (string.IsNullOrWhiteSpace(language))
                 {
-                    LanguageManager.Instance.ChangeLanguage("en");
+                    // 未設定時はOSの言語に合わせる（日本語以外は英語）
+                    language = CultureInfo.InstalledUICulture.TwoLetterISOLanguageName == "ja" ? "ja" : "en";
                 }
-                else
-                {
-                    LanguageManager.Instance.ChangeLanguage("ja");
-                }
+                LanguageManager.Instance.ChangeLanguage(language == "en" ? "en" : "ja");
 
                 LoadSettings();
                 RefreshAdapterList();
@@ -84,13 +104,88 @@ namespace IPchanger
 
         #region 設定・データ管理
 
+        private void InitializePatternRows()
+        {
+            for (var i = 0; i < MaxPatternRows; i++)
+            {
+                var patternNo = i + 1;
+                var grid = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+                var gwColumn = new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+                var dnsColumn = new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(gwColumn);
+                grid.ColumnDefinitions.Add(dnsColumn);
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
+
+                TextBox CreateTextBox(int column)
+                {
+                    var box = new TextBox
+                    {
+                        Style = (Style)FindResource("ModernTextBox"),
+                        Margin = new Thickness(2, 0, 2, 0)
+                    };
+                    box.TextChanged += txt_TextChanged;
+                    Grid.SetColumn(box, column);
+                    grid.Children.Add(box);
+                    return box;
+                }
+
+                var txtIp = CreateTextBox(0);
+                var txtSub = CreateTextBox(1);
+                var txtGw = CreateTextBox(2);
+                var txtDns = CreateTextBox(3);
+
+                var btnApply = new Button
+                {
+                    Content = string.Format(LanguageManager.Instance.GetString("ApplyPatternButton"), patternNo),
+                    Style = (Style)FindResource("ModernButton"),
+                    Height = 30,
+                    Margin = new Thickness(5, 0, 2, 0)
+                };
+                btnApply.Click += (_, _) => ApplySettings(txtIp.Text, txtSub.Text, txtGw.Text, txtDns.Text, patternNo);
+                Grid.SetColumn(btnApply, 4);
+                grid.Children.Add(btnApply);
+
+                pnlPatterns.Children.Add(grid);
+                _patternRows.Add(new PatternRow
+                {
+                    Root = grid,
+                    GwColumn = gwColumn,
+                    DnsColumn = dnsColumn,
+                    Ip = txtIp,
+                    Sub = txtSub,
+                    Gw = txtGw,
+                    Dns = txtDns,
+                    ApplyButton = btnApply
+                });
+            }
+        }
+
         private void LoadSettings()
         {
             var s = Properties.Settings.Default;
-            txtIp1.Text = s.IP1; txtSub1.Text = s.Sub1; txtGw1.Text = s.GW1; txtDns1.Text = s.DNS1;
-            txtIp2.Text = s.IP2; txtSub2.Text = s.Sub2; txtGw2.Text = s.GW2; txtDns2.Text = s.DNS2;
-            txtIp3.Text = s.IP3; txtSub3.Text = s.Sub3; txtGw3.Text = s.GW3; txtDns3.Text = s.DNS3;
-            txtIp4.Text = s.IP4; txtSub4.Text = s.Sub4; txtGw4.Text = s.GW4; txtDns4.Text = s.DNS4;
+            _patternRowCount = Math.Clamp(s.PatternRowCount, MinPatternRows, MaxPatternRows);
+
+            for (var i = 0; i < _patternRows.Count; i++)
+            {
+                var no = i + 1;
+                var row = _patternRows[i];
+                row.Ip.Text = (string?)s[$"IP{no}"] ?? string.Empty;
+                row.Sub.Text = (string?)s[$"Sub{no}"] ?? string.Empty;
+                row.Gw.Text = (string?)s[$"GW{no}"] ?? string.Empty;
+                row.Dns.Text = (string?)s[$"DNS{no}"] ?? string.Empty;
+            }
+
+            ApplyRowCountVisibility();
+            UpdatePatternRowTexts();
+        }
+
+        private void SyncPatternRowCountFromSettings()
+        {
+            _patternRowCount = Math.Clamp(Properties.Settings.Default.PatternRowCount, MinPatternRows, MaxPatternRows);
+            ApplyRowCountVisibility();
         }
 
         private void txt_TextChanged(object sender, TextChangedEventArgs e)
@@ -98,10 +193,15 @@ namespace IPchanger
             if (!IsLoaded) return;
 
             var s = Properties.Settings.Default;
-            s.IP1 = txtIp1.Text; s.Sub1 = txtSub1.Text; s.GW1 = txtGw1.Text; s.DNS1 = txtDns1.Text;
-            s.IP2 = txtIp2.Text; s.Sub2 = txtSub2.Text; s.GW2 = txtGw2.Text; s.DNS2 = txtDns2.Text;
-            s.IP3 = txtIp3.Text; s.Sub3 = txtSub3.Text; s.GW3 = txtGw3.Text; s.DNS3 = txtDns3.Text;
-            s.IP4 = txtIp4.Text; s.Sub4 = txtSub4.Text; s.GW4 = txtGw4.Text; s.DNS4 = txtDns4.Text;
+            for (var i = 0; i < _patternRows.Count; i++)
+            {
+                var no = i + 1;
+                var row = _patternRows[i];
+                s[$"IP{no}"] = row.Ip.Text;
+                s[$"Sub{no}"] = row.Sub.Text;
+                s[$"GW{no}"] = row.Gw.Text;
+                s[$"DNS{no}"] = row.Dns.Text;
+            }
             s.Save();
         }
 
@@ -114,8 +214,14 @@ namespace IPchanger
             var lastAdapter = Properties.Settings.Default.LastAdapter;
             cmbAdapters.Items.Clear();
 
+            var scope = (AdapterScope)Properties.Settings.Default.AdapterScope;
             var adapters = NetworkInterface.GetAllNetworkInterfaces()
-                .Where(n => n.NetworkInterfaceType != NetworkInterfaceType.Loopback && n.OperationalStatus == OperationalStatus.Up)
+                .Where(n => n.NetworkInterfaceType != NetworkInterfaceType.Loopback
+                         && n.OperationalStatus == OperationalStatus.Up
+                         && HasUnicastAddress(n)
+                         && (scope == AdapterScope.All
+                             || n.NetworkInterfaceType == NetworkInterfaceType.Ethernet
+                             || n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211))
                 .OrderByDescending(n => n.NetworkInterfaceType == NetworkInterfaceType.Ethernet)
                 .ThenBy(n => n.Name);
 
@@ -128,6 +234,20 @@ namespace IPchanger
             {
                 var index = cmbAdapters.Items.IndexOf(lastAdapter);
                 cmbAdapters.SelectedIndex = index >= 0 ? index : 0;
+            }
+        }
+
+        private static bool HasUnicastAddress(NetworkInterface adapter)
+        {
+            try
+            {
+                // .NET 10 では NDIS のフィルタードライバーや WAN Miniport も
+                // 一覧に含まれるため、IP アドレスを持つ実際のアダプターのみを対象にする
+                return adapter.GetIPProperties().UnicastAddresses.Count > 0;
+            }
+            catch (NetworkInformationException)
+            {
+                return false;
             }
         }
 
@@ -166,11 +286,6 @@ namespace IPchanger
         #endregion
 
         #region IP適用ロジック (netsh)
-
-        private void btnApply1_Click(object sender, RoutedEventArgs e) => ApplySettings(txtIp1.Text, txtSub1.Text, txtGw1.Text, txtDns1.Text, 1);
-        private void btnApply2_Click(object sender, RoutedEventArgs e) => ApplySettings(txtIp2.Text, txtSub2.Text, txtGw2.Text, txtDns2.Text, 2);
-        private void btnApply3_Click(object sender, RoutedEventArgs e) => ApplySettings(txtIp3.Text, txtSub3.Text, txtGw3.Text, txtDns3.Text, 3);
-        private void btnApply4_Click(object sender, RoutedEventArgs e) => ApplySettings(txtIp4.Text, txtSub4.Text, txtGw4.Text, txtDns4.Text, 4);
 
         private async void ApplySettings(string ip, string sub, string gw, string dns, int patternNo)
         {
@@ -255,12 +370,17 @@ namespace IPchanger
 
         #region UIレイアウト制御
 
-        private void chkLanguage_Click(object sender, RoutedEventArgs e)
+        private void btnSettings_Click(object sender, RoutedEventArgs e)
         {
-            var isEnglish = chkLanguage.IsChecked ?? false;
-            Properties.Settings.Default.IsEnglishMode = isEnglish;
-            Properties.Settings.Default.Save();
-            LanguageManager.Instance.ChangeLanguage(isEnglish ? "en" : "ja");
+            var settingsWindow = new SettingsWindow { Owner = this };
+            settingsWindow.PatternRowCountChanged += (_, _) => SyncPatternRowCountFromSettings();
+            settingsWindow.AdapterScopeChanged += (_, _) =>
+            {
+                RefreshAdapterList();
+                UpdateCurrentIpDisplay();
+            };
+            settingsWindow.WindowPositionModeChanged += (_, _) => ApplyWindowPositionMode();
+            settingsWindow.ShowDialog();
         }
 
         private void chkGwMode_Click(object sender, RoutedEventArgs e)
@@ -268,6 +388,25 @@ namespace IPchanger
             Properties.Settings.Default.IsGatewayMode = chkGwMode.IsChecked ?? false;
             Properties.Settings.Default.Save();
             ApplyGwModeVisibility();
+        }
+
+        private void ApplyRowCountVisibility()
+        {
+            for (var i = 0; i < _patternRows.Count; i++)
+            {
+                var row = _patternRows[i];
+                var isVisible = i < _patternRowCount;
+                row.Root.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+                row.Root.Margin = new Thickness(0, 0, 0, i == _patternRowCount - 1 ? 0 : 10);
+            }
+        }
+
+        private void UpdatePatternRowTexts()
+        {
+            for (var i = 0; i < _patternRows.Count; i++)
+            {
+                _patternRows[i].ApplyButton.Content = string.Format(LanguageManager.Instance.GetString("ApplyPatternButton"), i + 1);
+            }
         }
 
         private void ApplyGwModeVisibility()
@@ -279,11 +418,13 @@ namespace IPchanger
             colHeaderGw.Width = gl; txtHeaderGw.Visibility = v;
             colHeaderDns.Width = gl; txtHeaderDns.Visibility = v;
 
-            ColumnDefinition[] cols = { colBoxGw1, colBoxDns1, colBoxGw2, colBoxDns2, colBoxGw3, colBoxDns3, colBoxGw4, colBoxDns4 };
-            foreach (var col in cols) col.Width = gl;
-
-            TextBox[] boxes = { txtGw1, txtDns1, txtGw2, txtDns2, txtGw3, txtDns3, txtGw4, txtDns4 };
-            foreach (var b in boxes) b.Visibility = v;
+            foreach (var row in _patternRows)
+            {
+                row.GwColumn.Width = gl;
+                row.DnsColumn.Width = gl;
+                row.Gw.Visibility = v;
+                row.Dns.Visibility = v;
+            }
         }
 
         private void SetStatus(string text, Brush color)
@@ -320,7 +461,7 @@ namespace IPchanger
             };
 
             _pingWindow.Show();
-            SyncPingPosition();
+            PlacePingWindow();
             SavePingState(true);
         }
 
@@ -340,13 +481,28 @@ namespace IPchanger
             Properties.Settings.Default.Save();
         }
 
-        private void SyncPingPosition()
+        private static bool IsWindowPositionFixed =>
+            Properties.Settings.Default.WindowPositionMode == (int)ToolWindowPositionMode.Fixed;
+
+        private void ApplyWindowPositionMode()
+        {
+            SyncMemoPosition();
+            SyncPingPosition();
+        }
+
+        private void PlacePingWindow()
         {
             if (_pingWindow != null && _pingWindow.IsVisible)
             {
                 _pingWindow.Left = Left + Width - 7;
                 _pingWindow.Top = Top;
             }
+        }
+
+        private void SyncPingPosition()
+        {
+            if (!IsWindowPositionFixed) return;
+            PlacePingWindow();
         }
 
         private void btnMemo_Click(object sender, RoutedEventArgs e)
@@ -373,7 +529,7 @@ namespace IPchanger
             };
 
             _memoWindow.Show();
-            SyncMemoPosition();
+            PlaceMemoWindow();
             SaveMemoState(true);
         }
 
@@ -393,13 +549,19 @@ namespace IPchanger
             Properties.Settings.Default.Save();
         }
 
-        private void SyncMemoPosition()
+        private void PlaceMemoWindow()
         {
             if (_memoWindow != null && _memoWindow.IsVisible)
             {
                 _memoWindow.Left = Left - _memoWindow.ActualWidth + 7; 
                 _memoWindow.Top = Top;
             }
+        }
+
+        private void SyncMemoPosition()
+        {
+            if (!IsWindowPositionFixed) return;
+            PlaceMemoWindow();
         }
 
         private void OnWindowActivated(object? sender, EventArgs e)

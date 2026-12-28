@@ -19,15 +19,24 @@
 
         <!-- Header Section -->
         <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" Padding="20,12">
-            <DockPanel>
-                <TextBlock Text="{Binding Path=[AppTitle], Source={x:Static local:LanguageManager.Instance}}" Foreground="White" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <ToggleButton x:Name="chkLanguage" Content="{Binding Path=[EngLabel], Source={x:Static local:LanguageManager.Instance}}" IsChecked="{Binding IsEnglishMode, Source={x:Static properties:Settings.Default}}" Click="chkLanguage_Click" Style="{StaticResource HeaderToggleButton}" FontSize="12" Margin="0,0,20,0"/>
-                    <ToggleButton x:Name="btnPingWindow" Content="{Binding Path=[ShowPingTool], Source={x:Static local:LanguageManager.Instance}}" IsChecked="{Binding IsPingOpen, Source={x:Static properties:Settings.Default}}" Click="btnPingWindow_Click" Style="{StaticResource HeaderToggleButton}" FontSize="12" Margin="0,0,20,0"/>
-                    <ToggleButton x:Name="chkGwMode" Content="{Binding Path=[AdvancedSettings], Source={x:Static local:LanguageManager.Instance}}" IsChecked="{Binding IsGatewayMode, Source={x:Static properties:Settings.Default}}" Click="chkGwMode_Click" Style="{StaticResource HeaderToggleButton}" FontSize="12" Margin="0,0,20,0"/>
-                    <ToggleButton x:Name="btnMemo" Content="{Binding Path=[ShowMemo], Source={x:Static local:LanguageManager.Instance}}" IsChecked="{Binding IsMemoOpen, Source={x:Static properties:Settings.Default}}" Click="btnMemo_Click" Style="{StaticResource HeaderToggleButton}" FontSize="12"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{Binding Path=[AppTitle], Source={x:Static local:LanguageManager.Instance}}"
+                           ToolTip="{Binding Path=[AppTitle], Source={x:Static local:LanguageManager.Instance}}"
+                           Foreground="White" FontSize="20" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="0,0,12,0"
+                           TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <ToggleButton x:Name="btnMemo" Content="{Binding Path=[ShowMemo], Source={x:Static local:LanguageManager.Instance}}" IsChecked="{Binding IsMemoOpen, Source={x:Static properties:Settings.Default}}" Click="btnMemo_Click" Style="{StaticResource HeaderToggleButton}" FontSize="12" Margin="0,0,12,0"/>
+                    <ToggleButton x:Name="chkGwMode" Content="{Binding Path=[AdvancedSettings], Source={x:Static local:LanguageManager.Instance}}" IsChecked="{Binding IsGatewayMode, Source={x:Static properties:Settings.Default}}" Click="chkGwMode_Click" Style="{StaticResource HeaderToggleButton}" FontSize="12" Margin="0,0,12,0"/>
+                    <ToggleButton x:Name="btnPingWindow" Content="{Binding Path=[ShowPingTool], Source={x:Static local:LanguageManager.Instance}}" IsChecked="{Binding IsPingOpen, Source={x:Static properties:Settings.Default}}" Click="btnPingWindow_Click" Style="{StaticResource HeaderToggleButton}" FontSize="12" Margin="0,0,12,0"/>
+                    <Button x:Name="btnSettings" Content="{Binding Path=[SettingsTitle], Source={x:Static local:LanguageManager.Instance}}" Click="btnSettings_Click" Style="{StaticResource HeaderButton}" FontSize="12"/>
                 </StackPanel>
-            </DockPanel>
+            </Grid>
         </Border>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,10">
@@ -74,71 +83,8 @@
                             <TextBlock x:Name="txtHeaderDns" Grid.Column="3" Text="{Binding Path=[Dns], Source={x:Static local:LanguageManager.Instance}}" Foreground="#666" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                         </Grid>
 
-                        <StackPanel x:Name="pnlPatterns">
-                            <!-- Pattern 1 -->
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition x:Name="colBoxGw1" Width="*"/>
-                                    <ColumnDefinition x:Name="colBoxDns1" Width="*"/>
-                                    <ColumnDefinition Width="80"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" x:Name="txtIp1" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged" Tag="IP1"/>
-                                <TextBox Grid.Column="1" x:Name="txtSub1" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged" Tag="Sub1"/>
-                                <TextBox Grid.Column="2" x:Name="txtGw1" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged" Tag="GW1"/>
-                                <TextBox Grid.Column="3" x:Name="txtDns1" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged" Tag="DNS1"/>
-                                <Button Grid.Column="4" Content="{Binding Path=[Apply1], Source={x:Static local:LanguageManager.Instance}}" Click="btnApply1_Click" Style="{StaticResource ModernButton}" Height="30" Margin="5,0,2,0"/>
-                            </Grid>
-
-                            <!-- Pattern 2 -->
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition x:Name="colBoxGw2" Width="*"/>
-                                    <ColumnDefinition x:Name="colBoxDns2" Width="*"/>
-                                    <ColumnDefinition Width="80"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" x:Name="txtIp2" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="1" x:Name="txtSub2" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="2" x:Name="txtGw2" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="3" x:Name="txtDns2" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <Button Grid.Column="4" Content="{Binding Path=[Apply2], Source={x:Static local:LanguageManager.Instance}}" Click="btnApply2_Click" Style="{StaticResource ModernButton}" Height="30" Margin="5,0,2,0"/>
-                            </Grid>
-
-                            <!-- Pattern 3 -->
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition x:Name="colBoxGw3" Width="*"/>
-                                    <ColumnDefinition x:Name="colBoxDns3" Width="*"/>
-                                    <ColumnDefinition Width="80"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" x:Name="txtIp3" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="1" x:Name="txtSub3" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="2" x:Name="txtGw3" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="3" x:Name="txtDns3" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <Button Grid.Column="4" Content="{Binding Path=[Apply3], Source={x:Static local:LanguageManager.Instance}}" Click="btnApply3_Click" Style="{StaticResource ModernButton}" Height="30" Margin="5,0,2,0"/>
-                            </Grid>
-
-                            <!-- Pattern 4 -->
-                            <Grid Margin="0,0,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition x:Name="colBoxGw4" Width="*"/>
-                                    <ColumnDefinition x:Name="colBoxDns4" Width="*"/>
-                                    <ColumnDefinition Width="80"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" x:Name="txtIp4" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="1" x:Name="txtSub4" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="2" x:Name="txtGw4" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <TextBox Grid.Column="3" x:Name="txtDns4" Style="{StaticResource ModernTextBox}" Margin="2,0" TextChanged="txt_TextChanged"/>
-                                <Button Grid.Column="4" Content="{Binding Path=[Apply4], Source={x:Static local:LanguageManager.Instance}}" Click="btnApply4_Click" Style="{StaticResource ModernButton}" Height="30" Margin="5,0,2,0"/>
-                            </Grid>
-                        </StackPanel>
+                        <!-- Rows are generated dynamically (2-10 patterns) -->
+                        <StackPanel x:Name="pnlPatterns"/>
                     </StackPanel>
                 </Border>
             </StackPanel>

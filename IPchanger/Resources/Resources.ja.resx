@@ -100,6 +100,78 @@
   <data name="Dns" xml:space="preserve">
     <value>DNS</value>
   </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="AdapterScopeLabel" xml:space="preserve">
+    <value>表示するアダプター</value>
+  </data>
+  <data name="AdapterScopeEthernetWireless" xml:space="preserve">
+    <value>Ethernet / ワイヤレスのみ</value>
+  </data>
+  <data name="AdapterScopeAll" xml:space="preserve">
+    <value>すべての有効なアダプター</value>
+  </data>
+  <data name="WindowPositionLabel" xml:space="preserve">
+    <value>ウィンドウの位置</value>
+  </data>
+  <data name="WindowPositionFixed" xml:space="preserve">
+    <value>固定（メインウィンドウに追従）</value>
+  </data>
+  <data name="WindowPositionFree" xml:space="preserve">
+    <value>自由に移動</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="CheckUpdateLabel" xml:space="preserve">
+    <value>更新を確認</value>
+  </data>
+  <data name="CheckingUpdate" xml:space="preserve">
+    <value>更新を確認中...</value>
+  </data>
+  <data name="UpdateLatest" xml:space="preserve">
+    <value>最新版です。</value>
+  </data>
+  <data name="UpdateAvailableFormat" xml:space="preserve">
+    <value>新しいバージョン {0} があります。リリースページを開きます...</value>
+  </data>
+  <data name="UpdateVersionParseError" xml:space="preserve">
+    <value>最新バージョンを判定できませんでした。しばらくしてから再度お試しください。</value>
+  </data>
+  <data name="UpdateCheckTimeout" xml:space="preserve">
+    <value>更新の確認がタイムアウトしました。ネットワーク接続を確認して、もう一度お試しください。</value>
+  </data>
+  <data name="UpdateCheckNetworkErrorFormat" xml:space="preserve">
+    <value>更新を確認できませんでした。GitHubに接続できないようです。
+インターネットに接続しているか確認してください。
+IPv6のみのネットワークではGitHubに接続できません（IPv4接続またはプロキシが必要です）。
+詳細: {0}</value>
+  </data>
+  <data name="UpdateCheckHttpErrorFormat" xml:space="preserve">
+    <value>更新情報の取得に失敗しました（HTTP {0}）。しばらくしてから再度お試しください。</value>
+  </data>
+  <data name="UpdateCheckInvalidResponse" xml:space="preserve">
+    <value>更新情報を正しく読み取れませんでした。しばらくしてから再度お試しください。</value>
+  </data>
+  <data name="OpenReleasePageErrorFormat" xml:space="preserve">
+    <value>リリースページを開けませんでした: {0}</value>
+  </data>
+  <data name="UpdateCheckErrorFormat" xml:space="preserve">
+    <value>更新確認中に予期しないエラーが発生しました: {0}</value>
+  </data>
+  <data name="CloseLabel" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="PatternRowCountLabel" xml:space="preserve">
+    <value>行数:</value>
+  </data>
+  <data name="ApplyPatternButton" xml:space="preserve">
+    <value>適用 {0}</value>
+  </data>
   <data name="Apply1" xml:space="preserve">
     <value>適用 1</value>
   </data>
